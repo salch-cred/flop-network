@@ -24,8 +24,11 @@ async function main() {
   if (!["list", "admit"].includes(command) || !model || (command === "admit" && (!miner || !endpoint))) {
     throw new Error("usage: static-miner.mjs list <model-id> | admit <model-id> <miner-ss58> <https-endpoint> [file]");
   }
-  if (!(maxBudgetFlop > 0) || !Number.isSafeInteger(maxDurationBlocks) || maxDurationBlocks < 1) {
-    throw new Error("MAX_BUDGET_FLOP and MAX_DURATION_BLOCKS must be positive");
+  if (!Number.isFinite(maxBudgetFlop) || maxBudgetFlop <= 0) {
+    throw new Error("MAX_BUDGET_FLOP must be a finite positive number");
+  }
+  if (!Number.isSafeInteger(maxDurationBlocks) || maxDurationBlocks < 1) {
+    throw new Error("MAX_DURATION_BLOCKS must be a positive safe integer");
   }
   const entry = (await getJson(`${CATALOG}/v1/models`)).data.find((row) => row.id === model);
   if (!entry) throw new Error(`${model} is not in ${CATALOG}/v1/models`);
